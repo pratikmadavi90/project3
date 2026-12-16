@@ -41,11 +41,7 @@ authMiddleware,
 orderController.getDeliveryOrder
 );
 
-// Customer Orders
-router.get(
-  "/user/:email",
-  orderController.getUserOrders
-);
+
 
 router.get(
   "/staff-dashboard",
@@ -60,7 +56,12 @@ router.get(
 );
 
 router.get(
-  "/user/:email/:id",
+  "/user/:userId",
+  orderController.getUserOrders
+);
+
+router.get(
+  "/user/:userId/:id",
   orderController.getUserOrderDetails
 );
 

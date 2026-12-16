@@ -261,7 +261,7 @@ exports.getOrders = async (req, res) => {
 exports.getUserOrders = async (req, res) => {
   try {
     const orders = await Order.find({
-      userEmail: req.params.email,
+      userId: req.params.userId,
     }).sort({ createdAt: -1 });
 
     res.json({
@@ -280,10 +280,9 @@ exports.getUserOrders = async (req, res) => {
 // 👤 GET SINGLE CUSTOMER ORDER
 exports.getUserOrderDetails = async (req, res) => {
   try {
-
     const order = await Order.findOne({
       orderId: req.params.id,
-      userEmail: req.params.email,
+      userId: req.params.userId,
     });
 
     if (!order) {

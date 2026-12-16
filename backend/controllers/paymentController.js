@@ -12,10 +12,10 @@ const razorpay = new Razorpay({
 exports.createRazorpayOrder = async (req, res) => {
   try {
 
-    const { amount, userEmail } = req.body;
+const { amount, phone } = req.body;
 
-    const user = await User.findOne({
-  email: userEmail
+const user = await User.findOne({
+  phone
 });
 
 if (!user) {
@@ -24,6 +24,8 @@ if (!user) {
     message: "User not found"
   });
 }
+
+
 
 if (user.isBlocked) {
   return res.status(403).json({
