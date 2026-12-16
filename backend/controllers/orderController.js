@@ -41,10 +41,16 @@ if (product.stock < item.qty) {
       finalAmount = applyOffer(cartTotal, offer);
     }
 
-// asli user ko email se pakdo
-const user = await User.findOne({
-  email: req.body.userEmail
-});
+// FIND USER BY PHONE
+const phone = req.body.user?.phone || req.body.phone;
+
+const user = await User.findOne({ phone });
+
+if (!user) {
+  return res.status(404).json({
+    message: "User not found"
+  });
+}
 
 if (!user) {
   return res.status(404).json({
