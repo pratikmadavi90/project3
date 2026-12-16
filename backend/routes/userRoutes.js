@@ -13,10 +13,7 @@ router.post("/", async (req, res) => {
 
   try {
 
-    const existingUser =
-      await User.findOne({
-        email: req.body.email,
-      });
+const existingUser = await User.findOne({ phone: req.body.phone });
 
     if (existingUser) {
 
@@ -37,19 +34,12 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // ✅ EMAIL CHECK
-    if (!req.body.email) {
 
-      return res.status(400).json({
-        message: "Email required",
-      });
-    }
 
     const user = new User({
 
       name: req.body.name,
 
-      email: req.body.email,
 
       phone: req.body.phone,
 
@@ -81,59 +71,50 @@ router.post("/", async (req, res) => {
 
 // ================= UPDATE PROFILE =================
 router.put("/update", async (req, res) => {
-
   try {
-
     const {
-      email,
       name,
       phone,
       address,
       pincode,
     } = req.body;
 
-    // ✅ EMAIL CHECK
-    if (!email) {
-
+    // ADDRESS VALIDATION
+    if (!address || address.trim().length < 8) {
       return res.status(400).json({
-        message: "Email required",
+        message: "Please enter full address",
       });
     }
 
-    // ✅ SIMPLE ADDRESS VALIDATION
-    if (
-      !address ||
-      address.trim().length < 8
-    ) {
-
+    // PHONE VALIDATION
+    if (!phone) {
       return res.status(400).json({
-        message:
-          "Please enter full address",
+        message: "Phone number required",
       });
     }
 
-    // ✅ CREATE OR UPDATE USER
-let user = await User.findOne({ email });
+    // FIND USER BY PHONE
+    let user = await User.findOne({ phone });
 
-if (!user) {
-  user = await User.create({
-    userId: "USR" + Date.now(),
-    name,
-    email,
-    phone,
-    address,
-    city: "Korpana",
-    pincode,
-  });
-} else {
-  user.name = name;
-  user.phone = phone;
-  user.address = address;
-  user.city = "Korpana";
-  user.pincode = pincode;
+    // CREATE NEW USER
+    if (!user) {
+      user = await User.create({
+        userId: "USR" + Date.now(),
+        name,
+        phone,
+        address,
+        city: "Korpana",
+        pincode,
+      });
+    } else {
+      // UPDATE EXISTING USER
+      user.name = name;
+      user.address = address;
+      user.city = "Korpana";
+      user.pincode = pincode;
 
-  await user.save();
-}
+      await user.save();
+    }
 
     res.json({
       message: "Profile updated",
@@ -141,11 +122,7 @@ if (!user) {
     });
 
   } catch (err) {
-
-    console.log(
-      "UPDATE PROFILE ERROR:",
-      err
-    );
+    console.log("UPDATE PROFILE ERROR:", err);
 
     res.status(500).json({
       error: err.message,

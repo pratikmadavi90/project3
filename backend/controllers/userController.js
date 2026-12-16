@@ -108,7 +108,7 @@ if (!zoneExists) {
 
 // YAHAN PASTE KARO 👇
 
-const existingUser = await User.findOne({ email });
+const existingUser = await User.findOne({ phone });
 
 if (
   existingUser &&
@@ -122,9 +122,7 @@ if (
   });
 }
 
-let user = await User.findOne({
-  email
-});
+let user = await User.findOne({ phone });
 
     // NEW USER
     if (!user) {
@@ -136,7 +134,6 @@ let user = await User.findOne({
         userId,
         name,
         phone,
-        email,
         address,
         city,
         pincode
@@ -147,7 +144,6 @@ let user = await User.findOne({
       // UPDATE OLD USER
       user.name = name;
       user.phone = phone;
-      user.email = email;
       user.address = address;
       user.city = city;
       user.pincode = pincode;
