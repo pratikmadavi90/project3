@@ -55,6 +55,17 @@ const deliveryZoneSchema = new mongoose.Schema({
     type: String
   },
 
+ // 📍 Village GPS Location
+  latitude: {
+    type: Number,
+    default: null
+  },
+
+  longitude: {
+    type: Number,
+    default: null
+  }, 
+
   isActive: {
     type: Boolean,
     default: true

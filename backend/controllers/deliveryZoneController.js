@@ -13,7 +13,9 @@ const {
   minimumOrder,
   storeTiming,
   landmark,
-  address
+  address,
+  latitude, 
+  longitude
 } = req.body;
 
     const existing = await DeliveryZone.findOne({ name });
@@ -32,6 +34,8 @@ const zone = new DeliveryZone({
   storeTiming,
   landmark,
   address,
+  latitude,
+  longitude,
   isActive: true
 });
 
@@ -128,7 +132,9 @@ res.json({
   minimumOrder: zone.minimumOrder,
   storeTiming: zone.storeTiming,
   landmark: zone.landmark,
-  address: zone.address
+  address: zone.address,
+  latitude: zone.latitude,
+  longitude: zone.longitude
 });
 
   } catch (err) {
