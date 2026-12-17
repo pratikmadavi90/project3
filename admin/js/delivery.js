@@ -14,6 +14,8 @@ async function addArea() {
   const freeDeliveryAbove = document.getElementById("freeDeliveryAbove").value;
   const minimumOrder = document.getElementById("minimumOrder").value;
   const storeTiming = document.getElementById("storeTiming").value;
+ const latitude = document.getElementById("latitude").value;
+const longitude = document.getElementById("longitude").value; 
 
   if (!name || !charge) {
     return alert("Area name aur charge required hai");
@@ -27,8 +29,10 @@ const data = {
   time,
   freeDeliveryAbove,
   minimumOrder,
-  storeTiming
-};
+  storeTiming,
+  latitude,
+  longitude
+  };
 
   // ✏️ UPDATE
   if (editingId) {
@@ -73,7 +77,8 @@ document.getElementById("saveBtn").innerText = "➕ Add Area";
   document.getElementById("freeDeliveryAbove").value = "";
   document.getElementById("minimumOrder").value = "";
   document.getElementById("storeTiming").value = "";
-
+  document.getElementById("latitude").value = "";
+  document.getElementById("longitude").value = "";
   loadAreas();
 
 }
@@ -175,6 +180,8 @@ function editArea(id) {
   document.getElementById("freeDeliveryAbove").value = area.freeDeliveryAbove || "";
   document.getElementById("minimumOrder").value = area.minimumOrder || "";
   document.getElementById("storeTiming").value = area.storeTiming || "";
+  document.getElementById("latitude").value = area.latitude ?? "";
+  document.getElementById("longitude").value = area.longitude ?? "";
   document.getElementById("saveBtn").innerText = "💾 Update Area";
 
   window.scrollTo({
