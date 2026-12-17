@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
+
 import {
   View,
   Text,
@@ -7,187 +8,174 @@ import {
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
+  Alert,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from "react-native";
 
 export default function Login() {
-const router = useRouter();
- const [mobile, setMobile] = useState(""); 
+  const router = useRouter();
+  const [mobile, setMobile] = useState("");
 
- 
+  const sendOtp = async () => {
+    if (mobile.length !== 10) {
+      Alert.alert("Error", "Enter valid 10 digit mobile number");
+      return;
+    }
 
- return (
-  <>
+    try {
+      const res = await fetch(
+        "https://api.harzo.in/api/otp/send-otp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ phone: mobile }),
+        }
+      );
 
+      const data = await res.json();
 
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: "#FFFFFF",
-      }}
-    >
+      if (data.success) {
+        Alert.alert("Success", "OTP Sent");
 
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
-      />
+        router.replace({
+          pathname: "/otp",
+          params: { phone: mobile },
+        });
+      } else {
+        Alert.alert("Error", data.message || "Unable to send OTP");
+      }
+    } catch (err) {
+      console.log(err);
+      Alert.alert("Error", "Server Error");
+    }
+  };
 
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          paddingHorizontal: 30,
-        }}
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {/* Logo */}
-<Text
-  style={{
-    fontSize: 42,
-    fontWeight: "bold",
-    textAlign: "center",
-    color: "#00B7A8",
-    letterSpacing: 2,
-  }}
->
-  HARZO
-</Text>
-
-        <Text
-          style={{
-            textAlign: "center",
-            color: "#666",
-            fontSize: 16,
-            marginTop: 10,
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            paddingHorizontal: 30,
+            paddingVertical: 25,
           }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
         >
-          Welcome Back
-        </Text>
+          <Text
+            style={{
+              fontSize: 42,
+              fontWeight: "bold",
+              textAlign: "center",
+              color: "#00B7A8",
+              letterSpacing: 2,
+            }}
+          >
+            HomeDrop
+          </Text>
 
-        {/* Mobile Number */}
-        <Text
-          style={{
-            marginTop: 50,
-            marginBottom: 8,
-            color: "#444",
-            fontWeight: "600",
-          }}
-        >
-          Mobile Number
-        </Text>
+          <Text
+            style={{
+              textAlign: "center",
+              color: "#666",
+              fontSize: 14,
+              marginTop: 10,
+            }}
+          >
+            Enter your mobile number to continue
+          </Text>
 
-<View
-  style={{
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 15,
-    backgroundColor: "#F9FAFB",
-    height: 55,
-    paddingHorizontal: 15,
-  }}
->
-  <Text
-    style={{
-      fontSize: 16,
-      fontWeight: "600",
-      color: "#333",
-    }}
-  >
-    +91
-  </Text>
+          <Text
+            style={{
+              marginTop: 35,
+              marginBottom: 8,
+              color: "#444",
+              fontWeight: "600",
+            }}
+          >
+            Mobile Number
+          </Text>
 
-  <View
-    style={{
-      width: 1,
-      height: 25,
-      backgroundColor: "#DDD",
-      marginHorizontal: 10,
-    }}
-  />
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              borderWidth: 1,
+              borderColor: "#E5E7EB",
+              borderRadius: 15,
+              backgroundColor: "#F9FAFB",
+              height: 55,
+              paddingHorizontal: 15,
+            }}
+          >
+            <Text style={{ fontSize: 16, fontWeight: "600", color: "#333" }}>
+              +91
+            </Text>
 
-<TextInput
-  placeholder="Enter Mobile Number"
-  keyboardType="phone-pad"
-  maxLength={10}
-  value={mobile}
-  onChangeText={setMobile}
-  style={{
-    flex: 1,
-    fontSize: 16,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-  }}
-/>
-</View>
+            <View
+              style={{
+                width: 1,
+                height: 25,
+                backgroundColor: "#DDD",
+                marginHorizontal: 10,
+              }}
+            />
 
+            <TextInput
+              placeholder="Enter Mobile Number"
+              keyboardType="phone-pad"
+              maxLength={10}
+              value={mobile}
+              onChangeText={setMobile}
+              style={{
+                flex: 1,
+                fontSize: 16,
+                backgroundColor: "transparent",
+              }}
+            />
+          </View>
 
+          <TouchableOpacity
+            onPress={sendOtp}
+            style={{
+              backgroundColor: "#00B7A8",
+              height: 55,
+              borderRadius: 15,
+              justifyContent: "center",
+              alignItems: "center",
+              marginTop: 25,
+              elevation: 8,
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontSize: 18, fontWeight: "bold" }}>
+              Continue
+            </Text>
+          </TouchableOpacity>
 
-{/* Continue Button */}
-<TouchableOpacity
-  onPress={() => {
-    console.log("Continue Clicked");
-  }}
-  style={{
-    backgroundColor: "#00B7A8",
-    height: 55,
-    borderRadius: 15,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 35,
-
-    shadowColor: "#00B7A8",
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  }}
->
-  <Text
-    style={{
-      color: "#FFFFFF",
-      fontSize: 18,
-      fontWeight: "bold",
-    }}
-  >
-    Continue
-  </Text>
-</TouchableOpacity>
-
-{/* Skip Button */}
-<TouchableOpacity
-  onPress={() => router.replace("/(tabs)")}
-  style={{
-    marginTop: 15,
-    alignItems: "center",
-  }}
->
-  <Text
-    style={{
-      color: "#00B7A8",
-      fontSize: 16,
-      fontWeight: "600",
-    }}
-  >
-    Skip For Now
-  </Text>
-</TouchableOpacity>
-
-<Text
-  style={{
-    textAlign: "center",
-    marginTop: 25,
-    color: "#888",
-    fontSize: 13,
-  }}
->
-  By continuing, you agree to our Terms & Privacy Policy
-</Text>
-
-</View>
+          <Text
+            style={{
+              textAlign: "center",
+              marginTop: 25,
+              color: "#888",
+              fontSize: 13,
+            }}
+          >
+            By continuing, you agree to our Terms & Privacy Policy
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
-  </>
-);
+  );
 }

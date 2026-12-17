@@ -166,82 +166,20 @@ Alert.alert(
 return;
 }
 
-    // LOCATION PERMISSION
-    const { status } =
-      await Location.requestForegroundPermissionsAsync();
 
-    if (status !== "granted") {
+// 📍 GET LIVE GPS LOCATION
+const { status } = await Location.requestForegroundPermissionsAsync();
 
-      Alert.alert(
-        "Permission Required",
-        "Location permission required"
-      );
+if (status !== "granted") {
+  Alert.alert("Location Required", "Profile save karne ke liye GPS permission allow karein.");
+  return;
+}
 
-      return;
-    }
+const currentLocation = await Location.getCurrentPositionAsync({
+  accuracy: Location.Accuracy.High,
+});
 
-    const serviceEnabled =
-      await Location.hasServicesEnabledAsync();
 
-    if (!serviceEnabled) {
-
-      Alert.alert(
-        "Location Off",
-        "Please turn on GPS"
-      );
-
-      return;
-    }
-
-    // CURRENT LOCATION
-    const currentLocation =
-  await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.High,
-  });
-
-    if (!currentLocation) {
-
-      Alert.alert(
-        "Location Error",
-        "Move outside and try again"
-      );
-
-      return;
-    }
-
-    const latitude =
-      currentLocation.coords.latitude;
-
-    const longitude =
-      currentLocation.coords.longitude;
-
-    // CONVERT GPS TO ADDRESS
-    const addressData =
-      await Location.reverseGeocodeAsync({
-        latitude,
-        longitude,
-      });
-
-    const liveArea =
-      (
-        addressData[0]?.city ||
-        addressData[0]?.district ||
-        addressData[0]?.subregion ||
-        addressData[0]?.name ||
-        ""
-      )
-      .toLowerCase()
-      .trim();
-
-    console.log(
-      "FULL LOCATION:",
-      addressData[0]
-    );
-
-    console.log(
-      "LIVE AREA:",
-      liveArea
-    );
 
    // CHECK DELIVERY FROM ADMIN
 
@@ -252,10 +190,12 @@ const response = await fetch(
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      name: user.village,
-      pincode: user.pincode
-    })
+body: JSON.stringify({
+  name: user.village,
+  pincode: user.pincode,
+  currentLatitude: currentLocation.coords.latitude,
+  currentLongitude: currentLocation.coords.longitude
+})
   }
 );
 
@@ -274,41 +214,63 @@ if (!deliveryData.available) {
   return;
 }
 
+
+// 📍 VILLAGE GPS DISTANCE CHECK (1.5 KM)
+
+const villageLat = Number(deliveryData.latitude);
+const villageLng = Number(deliveryData.longitude);
+
+if (
+  !Number.isFinite(villageLat) ||
+  !Number.isFinite(villageLng)
+) {
+  Alert.alert(
+    "GPS Not Set",
+    "Is village ka GPS location Admin Panel mein set nahi hai."
+  );
+  return;
+}
+
+const userLat = currentLocation.coords.latitude;
+const userLng = currentLocation.coords.longitude;
+
+const toRad = (value: number) => value * Math.PI / 180;
+
+const earthRadius = 6371000;
+
+const dLat = toRad(villageLat - userLat);
+const dLng = toRad(villageLng - userLng);
+
+const a =
+  Math.sin(dLat / 2) ** 2 +
+  Math.cos(toRad(userLat)) *
+  Math.cos(toRad(villageLat)) *
+  Math.sin(dLng / 2) ** 2;
+
+const distance =
+  2 * earthRadius *
+  Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+const allowedRadius = Number(deliveryData.radius) || 1000;
+
+if (distance > allowedRadius) {
+  Alert.alert(
+  "Aap selected village se 1 km se zyada door hain. Apne village ke paas aakar profile save karein."
+  );
+  return;
+}
+
+
 await AsyncStorage.setItem(
   "deliverySettings",
   JSON.stringify(deliveryData)
 );
     
-// MATCH LIVE AREA WITH SELECTED VILLAGE
-
-const selectedVillage =
-(user.village || "")
-.toLowerCase()
-.trim();
-
-if (selectedVillage !== liveArea) {
-
-Alert.alert(
-"Delivery Not Available",
-`You are in ${liveArea.charAt(0).toUpperCase() + liveArea.slice(1)} but selected ${user.village}`
-);
-
-return;
-
-}
 
 
 
-    // EMAIL CHECK
-    if (!user.email) {
 
-      Alert.alert(
-        "Error",
-        "Email missing"
-      );
 
-      return;
-    }
 
     // FINAL USER DATA
  const finalUser = {
@@ -426,7 +388,7 @@ landmark: "",
 city: "",
 pincode: "",
 });
-              router.replace("/");
+              router.replace("/login");
 
               } catch (error) {
 
@@ -499,6 +461,8 @@ pincode: "",
         placeholderTextColor="#666"
         value={user.phone}
         keyboardType="phone-pad"
+        editable={false}
+        selectTextOnFocus={false}
         selectionColor="#22c55e"
         onChangeText={(text) =>
           setUser({
@@ -509,22 +473,7 @@ pincode: "",
         style={styles.input}
       />
 
-      {/* EMAIL */}
-      <TextInput
-        placeholder="Email"
-        placeholderTextColor="#666"
-        value={user.email}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        selectionColor="#22c55e"
-        onChangeText={(text) =>
-          setUser({
-            ...user,
-            email: text,
-          })
-        }
-        style={styles.input}
-      />
+
 
       {/* ADDRESS */}
 {/* VILLAGE */}

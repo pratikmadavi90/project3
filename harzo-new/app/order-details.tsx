@@ -32,7 +32,7 @@ export default function OrderDetails() {
 const user = JSON.parse(userData || "{}");
 
 const res = await fetch(
-  `${API_URL}/orders/user/${user.email}/${orderId}`
+  `${API_URL}/orders/user/${user.userId}/${orderId}`
 );
 
  const data = await res.json();

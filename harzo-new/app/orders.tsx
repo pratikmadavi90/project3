@@ -93,14 +93,13 @@ JSON.stringify(returnRes,null,2)
         : [];
 
       // ✅ FILTER USER ORDERS
-      const filteredLocalOrders =
-        Array.isArray(localOrders)
-          ? localOrders.filter(
-              (item: any) =>
-                item?.userEmail === user?.email ||
-                item?.email === user?.email
-            )
-          : [];
+const filteredLocalOrders =
+  Array.isArray(localOrders)
+    ? localOrders.filter(
+        (item: any) =>
+          item?.userId === user?.userId
+      )
+    : [];
 
       // ✅ API ORDERS
       let apiOrders: any[] = [];
@@ -109,7 +108,7 @@ JSON.stringify(returnRes,null,2)
       try {
 
 const response = await fetch(
-  `https://api.harzo.in/api/orders/user/${encodeURIComponent(user.email)}`
+  `https://api.harzo.in/api/orders/user/${encodeURIComponent(user.userId)}`
 );
 
 const data = await response.json();

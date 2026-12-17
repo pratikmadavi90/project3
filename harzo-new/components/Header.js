@@ -63,7 +63,7 @@ useFocusEffect(
 
 const minutes = Number(deliveryTime);
 
-let deliveryText = "Welcome to Harzo";
+let deliveryText = "Welcome to HomeDrop";
 
 if (deliveryTime) {
 

@@ -761,9 +761,10 @@ const response = await fetch(
     headers: {
       "Content-Type": "application/json",
     },
-body: JSON.stringify({
+
+    body: JSON.stringify({
   amount: finalTotal,
-  userEmail: user?.email,
+  phone: user?.phone,
 }),
 
   }
@@ -794,7 +795,6 @@ const options = {
   name: "Harzo",
 
 prefill: {
-email: user?.email,
 contact: user?.phone,
 name: user?.name,
 },

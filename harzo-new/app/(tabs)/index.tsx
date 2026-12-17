@@ -7,6 +7,7 @@ import {
   View,
   Text,
   RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 
 import { useEffect, useState } from "react";
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const [categories, setCategories] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const refreshDeliverySettings = async () => {
     try {
@@ -55,25 +57,32 @@ export default function HomeScreen() {
     }
   };
 
-  const loadData = () => {
-    fetch("https://api.harzo.in/api/product-categories")
-      .then((res) => res.json())
-      .then((data) => {
-        setCategories(data.categories || []);
-      })
-      .catch((err) => {
-        console.log("CATEGORY ERROR", err);
-      });
+const loadData = async () => {
+  try {
 
-    fetch("https://api.harzo.in/api/all-products")
-      .then((res) => res.json())
-      .then((data) => {
-        setProducts(data.products || []);
-      })
-      .catch((err) => {
-        console.log("PRODUCT ERROR", err);
-      });
-  };
+    setLoading(true);
+
+    const [catRes, prodRes] = await Promise.all([
+      fetch("https://api.harzo.in/api/product-categories"),
+      fetch("https://api.harzo.in/api/all-products"),
+    ]);
+
+    const catData = await catRes.json();
+    const prodData = await prodRes.json();
+
+    setCategories(catData.categories || []);
+    setProducts(prodData.products || []);
+
+  } catch (err) {
+
+    console.log("HOME LOAD ERROR", err);
+
+  } finally {
+
+    setLoading(false);
+
+  }
+};
 
   useEffect(() => {
     refreshDeliverySettings();
@@ -90,7 +99,36 @@ export default function HomeScreen() {
     }, 1000);
   };
 
+if (loading) {
   return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#fff",
+      }}
+    >
+      <ActivityIndicator
+        size="large"
+        color="#00B7A8"
+      />
+
+      <Text
+        style={{
+          marginTop: 10,
+          color: "#666",
+        }}
+      >
+        Loading...
+      </Text>
+    </View>
+  );
+}  
+
+  return (
+  
+
     <View style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 190 }}

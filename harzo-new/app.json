@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Harzo",
+    "name": "HomeDrop",
     "slug": "harzo-new",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "harzonew",
@@ -10,15 +10,16 @@
     "ios": {
       "supportsTablet": true
     },
-    "android": {
-      "permissions": [
-        "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
-      ],
-      "predictiveBackGestureEnabled": false,
-      "package": "in.harzo.user"
-      
-    },
+"android": {
+  "versionCode": 54,
+  "softwareKeyboardLayoutMode": "resize",
+  "permissions": [
+    "ACCESS_FINE_LOCATION",
+    "ACCESS_COARSE_LOCATION"
+  ],
+  "predictiveBackGestureEnabled": false,
+  "package": "in.harzo.user"
+},
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
@@ -43,7 +44,8 @@
           }
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
