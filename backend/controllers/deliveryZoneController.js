@@ -15,7 +15,8 @@ const {
   landmark,
   address,
   latitude, 
-  longitude
+  longitude,
+  radius
 } = req.body;
 
     const existing = await DeliveryZone.findOne({ name });
@@ -36,6 +37,7 @@ const zone = new DeliveryZone({
   address,
   latitude,
   longitude,
+  radius: Number(radius) || 1000,
   isActive: true
 });
 
@@ -86,7 +88,13 @@ exports.deleteZone = async (req, res) => {
 // 🔍 Check Delivery (smart match)
 exports.checkDelivery = async (req, res) => {
   try {
-    const { pincode, name } = req.body;
+
+const {
+  pincode,
+  name,
+  currentLatitude,
+  currentLongitude
+} = req.body;    
 
 console.log("REQUEST BODY:", req.body);
 console.log("NAME:", name);
@@ -108,12 +116,53 @@ if (!zone) {
   });
 }
 
-    if (!zone) {
-      return res.json({
-        available: false,
-        message: "Delivery not available in your area"
-      });
-    }
+
+// 📍 BACKEND GPS DISTANCE VALIDATION
+
+const userLat = Number(currentLatitude);
+const userLng = Number(currentLongitude);
+
+const villageLat = Number(zone.latitude);
+const villageLng = Number(zone.longitude);
+
+if (
+  !Number.isFinite(userLat) ||
+  !Number.isFinite(userLng) ||
+  !Number.isFinite(villageLat) ||
+  !Number.isFinite(villageLng)
+) {
+  return res.json({
+    available: false,
+    message: "Valid GPS location is required"
+  });
+}
+
+const toRad = (value) => value * Math.PI / 180;
+
+const earthRadius = 6371000;
+
+const dLat = toRad(villageLat - userLat);
+const dLng = toRad(villageLng - userLng);
+
+const a =
+  Math.sin(dLat / 2) ** 2 +
+  Math.cos(toRad(userLat)) *
+  Math.cos(toRad(villageLat)) *
+  Math.sin(dLng / 2) ** 2;
+
+const distance =
+  2 * earthRadius *
+  Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+const allowedRadius = Number(zone.radius) || 1000;
+
+if (distance > allowedRadius) {
+  return res.json({
+    available: false,
+    message: "You are outside this village delivery area"
+  });
+}
+
 
  console.log("FREE DELIVERY DB:", zone.freeDeliveryAbove);
 console.log("MIN ORDER DB:", zone.minimumOrder);   
@@ -134,7 +183,8 @@ res.json({
   landmark: zone.landmark,
   address: zone.address,
   latitude: zone.latitude,
-  longitude: zone.longitude
+  longitude: zone.longitude,
+  radius: zone.radius
 });
 
   } catch (err) {

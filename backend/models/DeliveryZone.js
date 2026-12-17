@@ -69,7 +69,13 @@ const deliveryZoneSchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
-  }
+  },
+
+ // 📏 Village Delivery Radius (Metres)
+radius: {
+  type: Number,
+  default: 1000
+} 
 
 }, { timestamps: true });
 
