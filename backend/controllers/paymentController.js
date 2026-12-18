@@ -72,16 +72,15 @@ if (user.isBlocked) {
 
 
 
+
 // 🔐 VERIFY RAZORPAY PAYMENT
 exports.verifyRazorpayPayment = async (req, res) => {
   try {
-
     const {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
     } = req.body;
-
 
     if (
       !razorpay_order_id ||
@@ -94,52 +93,79 @@ exports.verifyRazorpayPayment = async (req, res) => {
       });
     }
 
+    // 1. Verify signature
+    const generatedSignature = crypto
+      .createHmac(
+        "sha256",
+        process.env.RAZORPAY_KEY_SECRET
+      )
+      .update(
+        razorpay_order_id + "|" + razorpay_payment_id
+      )
+      .digest("hex");
 
-    const generatedSignature =
-      crypto
-        .createHmac(
-          "sha256",
-          process.env.RAZORPAY_KEY_SECRET
-        )
-        .update(
-          razorpay_order_id +
-          "|" +
-          razorpay_payment_id
-        )
-        .digest("hex");
+    const signatureBuffer = Buffer.from(generatedSignature);
+    const receivedBuffer = Buffer.from(razorpay_signature);
 
-
-    const isValid =
-      generatedSignature === razorpay_signature;
-
-
-    if (!isValid) {
-
+    if (
+      signatureBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(
+        signatureBuffer,
+        receivedBuffer
+      )
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid payment signature",
       });
-
     }
 
+    // 2. Fetch actual Razorpay payment
+    const payment = await razorpay.payments.fetch(
+      razorpay_payment_id
+    );
 
-    res.json({
+    // 3. Fetch actual Razorpay order
+    const razorpayOrder = await razorpay.orders.fetch(
+      razorpay_order_id
+    );
+
+    // 4. Check payment and order matching
+    if (
+      payment.order_id !== razorpay_order_id ||
+      payment.amount !== razorpayOrder.amount ||
+      payment.currency !== "INR" ||
+      razorpayOrder.currency !== "INR"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment details do not match",
+      });
+    }
+
+    // 5. Only captured payment is accepted
+    if (payment.status !== "captured") {
+      return res.status(400).json({
+        success: false,
+        message: "Payment is not captured yet",
+      });
+    }
+
+    return res.json({
       success: true,
       message: "Payment verified successfully",
       razorpay_order_id,
       razorpay_payment_id,
+      paymentStatus: "Paid",
+      amount: payment.amount,
     });
-
 
   } catch (err) {
-
     console.log("RAZORPAY VERIFY ERROR:", err);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Payment verification failed",
-      error: err.message,
     });
-
   }
 };

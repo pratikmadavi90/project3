@@ -61,10 +61,32 @@ deliveryBoyCharge: {
 },
 
 
-  payment: {
-    method: String,
-    status: String,
+payment: {
+  method: {
+    type: String,
+    required: true,
   },
+
+  status: {
+    type: String,
+    default: "Pending",
+  },
+
+  razorpayOrderId: {
+    type: String,
+    default: "",
+  },
+
+  razorpayPaymentId: {
+    type: String,
+    default: "",
+  },
+
+  verified: {
+    type: Boolean,
+    default: false,
+  },
+},
 
   status: {
     type: String,

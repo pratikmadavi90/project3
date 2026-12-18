@@ -20,6 +20,8 @@ import { useCart } from "../context/CartContext";
 
 import RazorpayCheckout from "react-native-razorpay";
 
+
+
 const Razorpay = RazorpayCheckout;
 
 export default function Payment() {
@@ -422,6 +424,13 @@ if (!response.ok) {
 
   console.log("API ERROR:", e);
 
+  Alert.alert(
+    "Order Failed",
+    "Payment ho gaya ho sakta hai, lekin order save nahi hua. Please support se contact karein."
+  );
+
+  return;
+
 }
 
       // ✅ CLEAR CART
@@ -804,30 +813,71 @@ name: user?.name,
   },
 };
 
-            Razorpay.open(options)
+Razorpay.open(options)
+  .then(async (paymentData) => {
 
-.then((paymentData) => {
+    console.log("PAYMENT DATA:", paymentData);
 
-  Alert.alert(
-    "Payment Success",
-    paymentData?.razorpay_payment_id || "Success"
-  );
+    try {
 
-  placeOrder("Razorpay");
-})
+      const verifyResponse = await fetch(
+        "https://api.harzo.in/api/payment/verify",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            razorpay_order_id:
+              paymentData.razorpay_order_id,
 
-            
-              .catch((error) => {
+            razorpay_payment_id:
+              paymentData.razorpay_payment_id,
 
-                console.log(
-                  "PAYMENT ERROR:",
-                  error
-                );
+            razorpay_signature:
+              paymentData.razorpay_signature,
+          }),
+        }
+      );
 
-                Alert.alert(
-                  "Payment Cancelled"
-                );
-              });
+      const verifyResult = await verifyResponse.json();
+
+      console.log("VERIFY RESULT:", verifyResult);
+
+      if (!verifyResponse.ok || !verifyResult.success) {
+        Alert.alert(
+          "Payment Verification Failed",
+          "Payment verify nahi ho paya. Order create nahi kiya gaya."
+        );
+        return;
+      }
+
+      Alert.alert(
+        "Payment Verified",
+        "Payment successful hai."
+      );
+
+      await placeOrder("Razorpay");
+
+    } catch (error) {
+
+      console.log("VERIFY ERROR:", error);
+
+      Alert.alert(
+        "Verification Error",
+        "Payment verification nahi ho paya."
+      );
+
+    }
+
+  })
+  .catch((error) => {
+
+    console.log("PAYMENT ERROR:", error);
+
+    Alert.alert("Payment Cancelled");
+
+  });
 
           } catch (err) {
 

@@ -96,6 +96,28 @@ await AsyncStorage.setItem(
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+
+
+{/* Back Button */}
+<TouchableOpacity
+  onPress={() => router.replace("/login")}
+  style={{
+    alignSelf: "flex-start",
+    marginBottom: 25,
+    padding: 8,
+  }}
+>
+  <Text
+    style={{
+      fontSize: 18,
+      color: "#111827",
+      fontWeight: "bold",
+    }}
+  >
+    ← Back
+  </Text>
+</TouchableOpacity>
+
           {/* Logo */}
           <Text
             style={{

@@ -11,6 +11,7 @@ import {
   Platform,
   Modal,
   FlatList,
+  ActivityIndicator,
 } from "react-native";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -37,6 +38,7 @@ pincode: "",
 
 const [villages, setVillages] = useState<any[]>([]);
 const [showVillage, setShowVillage] = useState(false);
+const [isSaving, setIsSaving] = useState(false);
 
   // 📥 LOAD USER DATA
   useEffect(() => {
@@ -142,6 +144,10 @@ loadVillages();
 
  // 💾 UPDATE PROFILE
 const updateProfile = async () => {
+
+  if (isSaving) return;
+
+  setIsSaving(true);
 
   try {
 
@@ -325,26 +331,27 @@ user?.userId ||
       finalUser
     );
 
-    Alert.alert(
-      "Success",
-      "Profile updated"
-    );
+Alert.alert(
+  "HomeDrop 🎉",
+  "You're All Set! Your delivery location has been verified successfully. Your HomeDrop profile is ready!"
+);
 
-  } catch (err) {
+} catch (err) {
 
-    console.log(
-      "UPDATE ERROR:",
-      err
-    );
+    console.log("UPDATE ERROR:", err);
 
     Alert.alert(
       "Error",
       "Update failed"
     );
 
+  } finally {
+
+    setIsSaving(false);
+
   }
 
-}; 
+};
 
   // 🔥 LOGOUT
   const handleLogout = async () => {
@@ -596,16 +603,26 @@ style={styles.addressInput}
         style={styles.input}
       />
 
-      {/* SAVE BUTTON */}
-      <TouchableOpacity
-        style={styles.btn}
-        activeOpacity={0.8}
-        onPress={updateProfile}
-      >
-        <Text style={styles.btnText}>
-          Save Profile
-        </Text>
-      </TouchableOpacity>
+{/* SAVE BUTTON */}
+<TouchableOpacity
+  style={[styles.btn, { opacity: isSaving ? 0.7 : 1 }]}
+  activeOpacity={0.8}
+  onPress={updateProfile}
+  disabled={isSaving}
+>
+  {isSaving ? (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <ActivityIndicator color="#ffffff" size="small" />
+      <Text style={[styles.btnText, { marginLeft: 10 }]}>
+        Saving Profile...
+      </Text>
+    </View>
+  ) : (
+    <Text style={styles.btnText}>
+      Save Profile
+    </Text>
+  )}
+</TouchableOpacity>
 
       {/* ACCOUNT */}
       <View style={styles.section}>
